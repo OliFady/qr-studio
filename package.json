@@ -1,0 +1,10 @@
+{
+  "name": "qr-studio",
+  "version": "1.0.0",
+  "description": "Static QR code designer hosted on GitHub Pages",
+  "scripts": {},
+  "dependencies": {
+    "qr-code-styling": "1.9.2"
+  },
+  "private": true
+}
