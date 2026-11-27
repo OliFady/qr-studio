@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Studio — Behind The Reels</title>
+  <meta name="description" content="Design a static, never-expiring QR code for a portfolio link. Runs entirely in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300463c'/%3E%3Crect x='6' y='6' width='8' height='8' rx='2' fill='%23e6f5c8'/%3E%3Crect x='18' y='6' width='8' height='8' rx='2' fill='%23e6f5c8'/%3E%3Crect x='6' y='18' width='8' height='8' rx='2' fill='%23e6f5c8'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23ff6f59'/%3E%3Crect x='23' y='23' width='3' height='3' fill='%23e6f5c8'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="band">
+    <div class="band__inner">
+      <p class="band__eyebrow">Static · Free · Never expires</p>
+      <h1>QR Code Studio</h1>
+      <p class="band__lede">Design a QR code that points straight at your link. No redirects, no accounts, nothing to renew.</p>
+    </div>
+  </header>
+
+  <main class="studio">
+    <section class="preview" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="visually-hidden">Preview</h2>
+      <div class="preview__paper">
+        <div class="sticker">
+          <div id="qr-canvas" class="sticker__qr" role="img" aria-label="QR code preview"></div>
+          <p id="qr-caption" class="sticker__caption"></p>
+        </div>
+      </div>
+      <ul id="warnings" class="warnings" aria-live="polite"></ul>
+      <div class="export">
+        <button type="button" id="download-png" class="btn btn--primary">Download PNG <span class="btn__meta">2048 px</span></button>
+        <button type="button" id="download-svg" class="btn">Download SVG</button>
+        <button type="button" id="copy-svg" class="btn">Copy SVG</button>
+      </div>
+      <p id="export-status" class="export__status" role="status"></p>
+    </section>
+
+    <form class="controls" id="controls" novalidate>
+      <fieldset class="group">
+        <legend>Link</legend>
+        <label for="url" class="field-label">URL to encode</label>
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://your-portfolio.com">
+        <p id="url-hint" class="hint" aria-live="polite"></p>
+        <div class="chips" role="group" aria-label="Quick links">
+          <button type="button" class="chip" data-url="https://behindthereels.co">Website</button>
+          <button type="button" class="chip" data-url="https://www.instagram.com/_behindthereels_/">Instagram</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Colour</legend>
+        <div class="presets" id="presets" role="group" aria-label="Colour presets"></div>
+        <div class="colour-grid">
+          <label class="colour">
+            <span>Dots</span>
+            <input type="color" id="dot-color">
+          </label>
+          <label class="colour">
+            <span>Corners</span>
+            <input type="color" id="corner-color">
+          </label>
+          <label class="colour">
+            <span>Background</span>
+            <input type="color" id="bg-color">
+          </label>
+          <div class="colour">
+            <label for="gradient-color">
+              <input type="checkbox" id="gradient-on"> <span>Gradient end</span>
+            </label>
+            <input type="color" id="gradient-color" aria-label="Gradient end colour">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Shape</legend>
+        <label for="dot-style" class="field-label">Dot style</label>
+        <select id="dot-style">
+          <option value="rounded">Rounded</option>
+          <option value="dots">Dots</option>
+          <option value="classy">Classy</option>
+          <option value="classy-rounded">Classy rounded</option>
+          <option value="square">Square</option>
+          <option value="extra-rounded">Extra rounded</option>
+        </select>
+        <div class="two-up">
+          <div>
+            <label for="corner-frame" class="field-label">Corner frame</label>
+            <select id="corner-frame">
+              <option value="extra-rounded">Rounded</option>
+              <option value="square">Square</option>
+              <option value="dot">Circle</option>
+            </select>
+          </div>
+          <div>
+            <label for="corner-centre" class="field-label">Corner centre</label>
+            <select id="corner-centre">
+              <option value="dot">Circle</option>
+              <option value="square">Square</option>
+            </select>
+          </div>
+        </div>
+        <label for="margin" class="field-label">Quiet zone <output id="margin-out" for="margin"></output></label>
+        <input type="range" id="margin" min="0" max="10" step="0.5">
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Centre logo</legend>
+        <div class="logo-row">
+          <label class="btn btn--file" for="logo">
+            <span id="logo-label">Upload logo or photo</span>
+          </label>
+          <input type="file" id="logo" accept="image/*" class="visually-hidden">
+          <button type="button" id="logo-remove" class="btn btn--ghost" hidden>Remove</button>
+        </div>
+        <label for="logo-size" class="field-label">Logo size <output id="logo-size-out" for="logo-size"></output></label>
+        <input type="range" id="logo-size" min="15" max="40" step="1">
+        <p class="hint">Error correction: <strong id="ecl-out"></strong></p>
+      </fieldset>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <div>
+        <h2>Why this code never expires</h2>
+        <p>Your link is written directly into the pattern of the code. There is no redirect server in between, so nothing can be switched off, paywalled or forgotten. As long as the link works, the code works.</p>
+      </div>
+      <div>
+        <h2>Print tips</h2>
+        <ul>
+          <li>Test the final file with two different phones before printing.</li>
+          <li>Print at least 2&nbsp;cm wide on business cards, larger for posters.</li>
+          <li>Keep dark dots on a light background and leave the quiet zone clear.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer__note">Runs entirely in your browser. Nothing you type or upload leaves this page.</p>
+  </footer>
+
+  <script src="vendor/qr-code-styling.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
